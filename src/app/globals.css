@@ -1,0 +1,58 @@
+@import "@fontsource-variable/rubik";
+
+:root {
+  --navy: #081d2d;
+  --navy-soft: #133045;
+  --slate: #526d75;
+  --slate-light: #849ea4;
+  --aqua: #93dbe9;
+  --aqua-soft: #e8f9fc;
+  --accent-strong: #247d94;
+  --paper: #f4f7f6;
+  --line: #dce5e5;
+  --muted: #64767c;
+  --text: #102d3b;
+  --background: #ffffff;
+  --focus-ring: #176f87;
+}
+
+* { box-sizing: border-box; padding: 0; margin: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 82px;
+  background: var(--navy);
+}
+
+body {
+  min-height: 100%;
+  overflow-x: hidden;
+  color: var(--text);
+  background: var(--background);
+  font-family: "Rubik Variable", "Rubik", "Avenir Next", Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select { font: inherit; }
+
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--focus-ring);
+}
+
+::selection { color: var(--navy); background: var(--aqua); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
