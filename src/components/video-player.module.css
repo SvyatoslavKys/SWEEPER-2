@@ -1,0 +1,50 @@
+.playbackControls {
+  position: absolute;
+  z-index: 1;
+  top: 24%;
+  left: 50%;
+  width: min(100% - 32px, 360px);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  color: white;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 22px;
+  background: rgba(4,23,34,.82);
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.playButton {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  color: var(--navy);
+  border: 0;
+  border-radius: 999px;
+  background: var(--aqua);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.playButton:hover { background: white; transform: translateY(-2px); }
+.playButton:disabled { opacity: .6; cursor: progress; transform: none; }
+.playButton svg { width: 21px; height: 21px; }
+.message { font-size: 14px; line-height: 1.5; }
+.externalLink { color: var(--aqua); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.soundButton:disabled { opacity: .5; cursor: default; }
+
+@media (max-width: 600px) {
+  .playbackControls { top: 20%; padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playButton { transition: none; }
+}

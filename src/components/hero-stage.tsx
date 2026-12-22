@@ -14,7 +14,7 @@ export function HeroStage({ children, scrollLabel }: HeroStageProps) {
   const stageRef = useRef<HTMLElement>(null);
 
   const updateDepth = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const stage = stageRef.current;
     if (!stage) return;
@@ -50,7 +50,7 @@ export function HeroStage({ children, scrollLabel }: HeroStageProps) {
           src="/images/hero-3d-v2.png"
           alt=""
           fill
-          priority
+          preload
           sizes="100vw"
           className={styles.heroBackground}
         />
@@ -61,7 +61,7 @@ export function HeroStage({ children, scrollLabel }: HeroStageProps) {
       </div>
       {children}
       <div className={styles.heroSignature} aria-hidden="true">
-        <Image src="/brand/logo.svg" alt="" width={58} height={68} priority />
+        <Image src="/brand/logo.svg" alt="" width={58} height={68} loading="eager" />
         <span><strong>SWEEPER</strong><small>Since 2024</small></span>
       </div>
       <a className={styles.scrollCue} href="#about" aria-label={scrollLabel}><span /></a>

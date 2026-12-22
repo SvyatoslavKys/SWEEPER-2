@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/data/site-content";
 import { siteContent } from "@/data/site-content";
 import { AdditionalServices } from "@/components/additional-services";
+import { AmbientMotion } from "@/components/ambient-motion";
 import { ContactButton, ContactModalProvider } from "@/components/contact-modal";
 import { ResultsGallery } from "@/components/gallery";
 import { Header } from "@/components/header";
@@ -35,14 +36,14 @@ const atmosphereVariants = {
 
 function SectionAtmosphere({ variant }: { variant: keyof typeof atmosphereVariants }) {
   return (
-    <div className={`${styles.sectionAtmosphere} ${atmosphereVariants[variant]}`} aria-hidden="true">
+    <AmbientMotion className={`${styles.sectionAtmosphere} ${atmosphereVariants[variant]}`} aria-hidden="true">
       <span className={styles.atmosphereOrb} />
       <span className={styles.atmosphereRing} />
       <span className={styles.atmosphereCube}>
         <i /><i /><i /><i /><i /><i />
       </span>
       <span className={styles.atmosphereParticles}><i /><i /><i /><i /></span>
-    </div>
+    </AmbientMotion>
   );
 }
 
@@ -86,13 +87,13 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </HeroStage>
 
-        <div className={styles.serviceTicker} aria-hidden="true">
+        <AmbientMotion className={styles.serviceTicker} aria-hidden="true">
           <div className={styles.serviceTickerTrack}>
             {[0, 1].flatMap((loop) => content.services.cards.map((service) => (
               <span key={`${loop}-${service.title}`}><SparklesIcon />{service.title}</span>
             )))}
           </div>
-        </div>
+        </AmbientMotion>
 
         <section className={styles.aboutSection} id="about">
           <SectionAtmosphere variant="about" />

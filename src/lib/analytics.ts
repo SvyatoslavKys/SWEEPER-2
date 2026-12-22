@@ -16,7 +16,7 @@ export function trackContact(method: ContactMethod) {
   const adsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
   const conversionLabel = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL;
 
-  if (adsId && conversionLabel) {
+  if (method !== "contact_modal" && adsId && conversionLabel) {
     window.gtag("event", "conversion", {
       send_to: `${adsId}/${conversionLabel}`,
     });

@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useRef, useState } from "react";
 import { ArrowRightIcon, CloseIcon, SparklesIcon } from "@/components/icons";
+import { ModalDialog } from "@/components/modal-dialog";
 import type { SiteContent } from "@/data/site-content";
 import styles from "@/components/landing.module.css";
 
@@ -15,41 +15,17 @@ type AdditionalServicesProps = {
 
 export function AdditionalServices({ items, hint, openLabel, closeLabel }: AdditionalServicesProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement>(null);
   const selectedService = selectedIndex === null ? null : items[selectedIndex];
   const selectedNumber = selectedIndex === null ? "" : String(selectedIndex + 1).padStart(2, "0");
 
-  const closeService = useCallback(() => setSelectedIndex(null), []);
-
   const openService = (index: number, trigger: HTMLButtonElement) => {
     lastTriggerRef.current = trigger;
     setSelectedIndex(index);
+    setIsOpen(true);
   };
-
-  useEffect(() => {
-    if (selectedIndex === null) return;
-
-    const previousOverflow = document.body.style.overflow;
-    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 120);
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeService();
-      if (event.key === "Tab") {
-        event.preventDefault();
-        closeButtonRef.current?.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      lastTriggerRef.current?.focus();
-    };
-  }, [closeService, selectedIndex]);
 
   return (
     <>
@@ -74,35 +50,30 @@ export function AdditionalServices({ items, hint, openLabel, closeLabel }: Addit
         ))}
       </div>
 
-      {selectedService && typeof document !== "undefined" && createPortal(
-        <div className={styles.extraModalBackdrop} onPointerDown={closeService}>
-          <div
-            className={styles.extraModalDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="extra-service-dialog-title"
-            aria-describedby="extra-service-dialog-description"
-            onPointerDown={(event) => event.stopPropagation()}
-          >
+      <ModalDialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        onAfterClose={() => setSelectedIndex(null)}
+        initialFocusRef={closeButtonRef}
+        returnFocusRef={lastTriggerRef}
+        className={styles.extraModalBackdrop}
+        aria-labelledby="extra-service-dialog-title"
+        aria-describedby="extra-service-dialog-description"
+      >
+        {selectedService && (
+          <div className={styles.extraModalDialog}>
             <button
               ref={closeButtonRef}
               type="button"
               className={styles.extraModalClose}
-              onClick={closeService}
+              onClick={() => setIsOpen(false)}
               aria-label={closeLabel}
             >
               <CloseIcon />
             </button>
 
             <div className={styles.extraModalCard}>
-              <div className={styles.extraModalFace} aria-hidden="true">
-                <span className={styles.extraModalIndex}>{selectedNumber}</span>
-                <div className={styles.extraModalMark}><SparklesIcon /></div>
-                <p>{openLabel}</p>
-                <h4>{selectedService.title}</h4>
-              </div>
-
-              <div className={`${styles.extraModalFace} ${styles.extraModalBack}`}>
+              <div className={styles.extraModalFace}>
                 <span className={styles.extraModalIndex}>{selectedNumber}</span>
                 <div className={styles.extraModalBackHeading}>
                   <div className={styles.extraModalMark}><SparklesIcon /></div>
@@ -115,9 +86,8 @@ export function AdditionalServices({ items, hint, openLabel, closeLabel }: Addit
               </div>
             </div>
           </div>
-        </div>,
-        document.body,
-      )}
+        )}
+      </ModalDialog>
     </>
   );
 }

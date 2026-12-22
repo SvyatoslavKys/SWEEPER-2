@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SiteContent } from "@/data/site-content";
 import { ChevronIcon, CloseIcon } from "@/components/icons";
+import { ModalDialog } from "@/components/modal-dialog";
 import styles from "@/components/landing.module.css";
 
 const images = [
@@ -19,6 +19,7 @@ const images = [
 const AUTOPLAY_DELAY = 6000;
 
 type SlidePosition = "active" | "previous" | "next" | "previousFar" | "nextFar" | "hidden";
+type SwipeStart = { x: number; y: number; pointerId: number };
 
 function getRelativePosition(index: number, activeIndex: number): SlidePosition {
   const length = images.length;
@@ -49,11 +50,13 @@ export function ResultsGallery({ content }: { content: SiteContent }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const pointerStart = useRef<number | null>(null);
-  const lightboxPointerStart = useRef<number | null>(null);
+  const [hasLightboxContent, setHasLightboxContent] = useState(false);
+  const pointerStart = useRef<SwipeStart | null>(null);
+  const lightboxPointerStart = useRef<SwipeStart | null>(null);
   const didSwipe = useRef(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lightboxTriggerRef = useRef<HTMLButtonElement>(null);
+  const slideRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     if (paused || isLightboxOpen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -65,71 +68,56 @@ export function ResultsGallery({ content }: { content: SiteContent }) {
     return () => window.clearTimeout(timer);
   }, [activeIndex, isLightboxOpen, paused]);
 
-  useEffect(() => {
-    if (!isLightboxOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
-    const handleLightboxKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsLightboxOpen(false);
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        setActiveIndex((index) => (index - 1 + images.length) % images.length);
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        setActiveIndex((index) => (index + 1) % images.length);
-      }
-    };
-
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleLightboxKeyDown);
-
-    return () => {
-      window.cancelAnimationFrame(focusFrame);
-      window.removeEventListener("keydown", handleLightboxKeyDown);
-      document.body.style.overflow = previousOverflow;
-      lightboxTriggerRef.current?.focus();
-    };
-  }, [isLightboxOpen]);
-
   const showPrevious = () => setActiveIndex((index) => (index - 1 + images.length) % images.length);
   const showNext = () => setActiveIndex((index) => (index + 1) % images.length);
   const openLightbox = (index: number, trigger: HTMLButtonElement) => {
     setActiveIndex(index);
     lightboxTriggerRef.current = trigger;
+    setHasLightboxContent(true);
     setIsLightboxOpen(true);
   };
+  const getReturnFocus = useCallback(() => {
+    const original = lightboxTriggerRef.current;
+    return original?.getAttribute("aria-current") === "true" ? original : slideRefs.current[activeIndex] ?? null;
+  }, [activeIndex]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     didSwipe.current = false;
-    if (event.pointerType === "mouse") return;
-    pointerStart.current = event.clientX;
+    pointerStart.current = null;
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    const button = (event.target as Element).closest("button");
+    if (button && !button.classList.contains(styles.gallerySlide)) return;
+    pointerStart.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (pointerStart.current === null) return;
-    const distance = event.clientX - pointerStart.current;
+    const start = pointerStart.current;
+    if (!start || event.pointerId !== start.pointerId) return;
+    const distance = event.clientX - start.x;
+    const verticalDistance = event.clientY - start.y;
     pointerStart.current = null;
 
-    if (Math.abs(distance) < 42) return;
+    if (Math.abs(distance) < 42 || Math.abs(distance) <= Math.abs(verticalDistance)) return;
     didSwipe.current = true;
     if (distance > 0) showPrevious();
     else showNext();
   };
 
   const handleLightboxPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse") return;
-    lightboxPointerStart.current = event.clientX;
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    lightboxPointerStart.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handleLightboxPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (lightboxPointerStart.current === null) return;
-    const distance = event.clientX - lightboxPointerStart.current;
+    const start = lightboxPointerStart.current;
+    if (!start || event.pointerId !== start.pointerId) return;
+    const distance = event.clientX - start.x;
+    const verticalDistance = event.clientY - start.y;
     lightboxPointerStart.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
 
-    if (Math.abs(distance) < 42) return;
+    if (Math.abs(distance) < 42 || Math.abs(distance) <= Math.abs(verticalDistance)) return;
     if (distance > 0) showPrevious();
     else showNext();
   };
@@ -178,6 +166,7 @@ export function ResultsGallery({ content }: { content: SiteContent }) {
             <button
               type="button"
               key={src}
+              ref={(element) => { slideRefs.current[index] = element; }}
               className={`${styles.gallerySlide} ${getPositionClass(position)}`}
               onClick={(event) => {
                 if (didSwipe.current) {
@@ -234,55 +223,66 @@ export function ResultsGallery({ content }: { content: SiteContent }) {
         ))}
       </div>
 
-      {isLightboxOpen && createPortal(
-        <div className={styles.lightboxBackdrop} onMouseDown={() => setIsLightboxOpen(false)}>
+      <ModalDialog
+        open={isLightboxOpen}
+        onClose={() => setIsLightboxOpen(false)}
+        onAfterClose={() => setHasLightboxContent(false)}
+        className={styles.lightboxBackdrop}
+        aria-label={content.gallery.title}
+        initialFocusRef={closeButtonRef}
+        getReturnFocus={getReturnFocus}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            showPrevious();
+          }
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            showNext();
+          }
+        }}
+      >
+        {hasLightboxContent && <div className={styles.lightboxDialog}>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className={styles.lightboxClose}
+            onClick={() => setIsLightboxOpen(false)}
+            aria-label={content.common.close}
+          >
+            <CloseIcon />
+          </button>
+
           <div
-            className={styles.lightboxDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-label={content.gallery.title}
-            onMouseDown={(event) => event.stopPropagation()}
+            className={styles.lightboxFrame}
             onPointerDown={handleLightboxPointerDown}
             onPointerUp={handleLightboxPointerUp}
             onPointerCancel={() => { lightboxPointerStart.current = null; }}
           >
-            <button
-              ref={closeButtonRef}
-              type="button"
-              className={styles.lightboxClose}
-              onClick={() => setIsLightboxOpen(false)}
-              aria-label={content.common.close}
-            >
-              <CloseIcon />
-            </button>
-
-            <div className={styles.lightboxFrame}>
-              <Image
-                key={images[activeIndex]}
-                src={images[activeIndex]}
-                alt={content.gallery.imageAlts[activeIndex]}
-                fill
-                loading="eager"
-                sizes="100vw"
-                className={styles.lightboxImage}
-              />
-            </div>
-
-            <button type="button" className={`${styles.lightboxArrow} ${styles.lightboxPrevious}`} onClick={showPrevious} aria-label={content.common.previous}>
-              <ChevronIcon />
-            </button>
-            <button type="button" className={`${styles.lightboxArrow} ${styles.lightboxNext}`} onClick={showNext} aria-label={content.common.next}>
-              <ChevronIcon />
-            </button>
-
-            <div className={styles.lightboxMeta} aria-live="polite">
-              <span>{content.gallery.imageAlts[activeIndex]}</span>
-              <strong>{String(activeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</strong>
-            </div>
+            <Image
+              key={images[activeIndex]}
+              src={images[activeIndex]}
+              alt={content.gallery.imageAlts[activeIndex]}
+              fill
+              loading="eager"
+              sizes="100vw"
+              className={styles.lightboxImage}
+            />
           </div>
-        </div>,
-        document.body,
-      )}
+
+          <button type="button" className={`${styles.lightboxArrow} ${styles.lightboxPrevious}`} onClick={showPrevious} aria-label={content.common.previous}>
+            <ChevronIcon />
+          </button>
+          <button type="button" className={`${styles.lightboxArrow} ${styles.lightboxNext}`} onClick={showNext} aria-label={content.common.next}>
+            <ChevronIcon />
+          </button>
+
+          <div className={styles.lightboxMeta} aria-live="polite">
+            <span>{content.gallery.imageAlts[activeIndex]}</span>
+            <strong>{String(activeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</strong>
+          </div>
+        </div>}
+      </ModalDialog>
     </div>
   );
 }

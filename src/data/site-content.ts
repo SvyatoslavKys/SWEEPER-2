@@ -84,6 +84,10 @@ export type SiteContent = {
     description: string;
     soundOn: string;
     soundOff: string;
+    play: string;
+    retry: string;
+    unavailable: string;
+    openOnYoutube: string;
   };
   finalCta: {
     kicker: string;
@@ -281,14 +285,14 @@ export const siteContent: Record<Locale, SiteContent> = {
     pricing: {
       kicker: "Прозорий орієнтир",
       title: "Прайс на наші послуги",
-      note: "Ціни приблизні та залежать від площі, стану приміщення і складності роботи.",
+      note: "Ціни приблизні та залежать від площі, стану приміщення і складності роботи. Вартість базового прибирання уточнюйте під час звернення.",
       items: [
-        { name: "Базове прибирання", value: "від 150 м²" },
+        { name: "Базове прибирання", value: "Площа — від 150 м²" },
         { name: "Генеральне прибирання", value: "від 250 грн/м²" },
         { name: "Хімчистка меблів", value: "від 2 500 грн" },
       ],
       extrasTitle: "Додаткові послуги за запитом",
-      extrasHint: "Натисніть на послугу — картка розгорнеться та покаже деталі.",
+      extrasHint: "Натисніть на послугу, щоб переглянути опис і деталі.",
       extrasOpenLabel: "Переглянути опис",
       extras: [
         {
@@ -365,6 +369,10 @@ export const siteContent: Record<Locale, SiteContent> = {
       description: "Коротке відео про наш підхід, увагу до деталей і результат.",
       soundOn: "Увімкнути звук",
       soundOff: "Вимкнути звук",
+      play: "Відтворити відео",
+      retry: "Спробувати ще раз",
+      unavailable: "Відео не вдалося завантажити.",
+      openOnYoutube: "Відкрити на YouTube",
     },
     finalCta: {
       kicker: "Готові до чистоти?",
@@ -561,14 +569,14 @@ export const siteContent: Record<Locale, SiteContent> = {
     pricing: {
       kicker: "A clear guide",
       title: "Our service prices",
-      note: "Prices are approximate and depend on area, condition and the complexity of the job.",
+      note: "Prices are approximate and depend on area, condition and the complexity of the job. Please contact us for the basic cleaning price.",
       items: [
-        { name: "Basic cleaning", value: "from 150 m²" },
+        { name: "Basic cleaning", value: "Area — from 150 m²" },
         { name: "Deep cleaning", value: "from 250 UAH/m²" },
         { name: "Upholstery cleaning", value: "from 2,500 UAH" },
       ],
       extrasTitle: "Additional services on request",
-      extrasHint: "Select a service to flip the card and see what is included.",
+      extrasHint: "Select a service to read its description and see what is included.",
       extrasOpenLabel: "View details",
       extras: [
         {
@@ -645,6 +653,10 @@ export const siteContent: Record<Locale, SiteContent> = {
       description: "A short video about our approach, attention to detail and results.",
       soundOn: "Turn sound on",
       soundOff: "Turn sound off",
+      play: "Play video",
+      retry: "Try again",
+      unavailable: "The video could not be loaded.",
+      openOnYoutube: "Open on YouTube",
     },
     finalCta: {
       kicker: "Ready for a cleaner space?",

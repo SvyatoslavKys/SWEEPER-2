@@ -369,6 +369,23 @@
   cursor: pointer;
 }
 
+.menuIcon { position: relative; display: block; width: 22px; height: 22px; }
+.menuIcon i {
+  position: absolute;
+  left: 1px;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .18s ease;
+}
+.menuIcon i:nth-child(1) { top: 4px; }
+.menuIcon i:nth-child(2) { top: 10px; }
+.menuIcon i:nth-child(3) { top: 16px; }
+.menuButton[aria-expanded="true"] .menuIcon i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.menuButton[aria-expanded="true"] .menuIcon i:nth-child(2) { opacity: 0; transform: scaleX(.3); }
+.menuButton[aria-expanded="true"] .menuIcon i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
 .mobileMenu { display: none; }
 
 .hero {
@@ -759,8 +776,10 @@
 .atmosphereParticles {
   position: absolute;
   display: block;
-  will-change: transform;
 }
+
+.sectionAtmosphere[data-motion-active="false"] *,
+.serviceTicker[data-motion-active="false"] .serviceTickerTrack { animation-play-state: paused; }
 
 .atmosphereOrb {
   width: clamp(130px, 17vw, 240px);
@@ -1383,19 +1402,16 @@
   z-index: 240;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   background: rgba(2,15,24,.82);
   backdrop-filter: blur(16px) saturate(.8);
-  animation: extraModalBackdropIn .28s ease both;
 }
 
 .extraModalDialog {
   position: relative;
   width: min(100%, 680px);
-  height: min(62svh, 440px);
-  min-height: 380px;
-  perspective: 1600px;
-  animation: extraModalGrow .68s cubic-bezier(.16,1,.3,1) both;
+  min-width: 0;
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
 }
 
 .extraModalClose {
@@ -1423,59 +1439,35 @@
 .extraModalCard {
   position: relative;
   width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  animation: extraModalFlip .95s cubic-bezier(.2,.75,.18,1) .12s both;
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(5,28,43,.08);
+  border-radius: 32px;
+  background: #edf9fb;
+  box-shadow: 0 30px 90px rgba(0,0,0,.3);
 }
 
 .extraModalFace {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(38px, 6vw, 64px);
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 32px;
+  position: relative;
+  isolation: isolate;
+  padding: 76px clamp(24px, 6vw, 64px) 40px;
+  color: var(--navy);
   background:
-    radial-gradient(circle at 82% 15%, rgba(82,218,235,.22), transparent 30%),
-    linear-gradient(145deg, #0d3347, #061b29 72%);
-  box-shadow: 0 45px 120px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.1);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.extraModalFace::after {
-  content: "";
-  position: absolute;
-  right: -100px;
-  bottom: -170px;
-  width: 360px;
-  height: 360px;
-  border: 1px solid rgba(147,219,233,.16);
-  border-radius: 50%;
-  box-shadow: 0 0 0 34px rgba(147,219,233,.025), 0 0 0 70px rgba(147,219,233,.018);
+    radial-gradient(circle at 88% 12%, rgba(82,218,235,.3), transparent 42%),
+    linear-gradient(145deg, #fff, #edf9fb);
 }
 
 .extraModalFace > * { position: relative; z-index: 1; }
 
-.extraModalFace > p:not(.extraModalDescription) {
-  margin: 22px 0 8px;
-  color: var(--aqua);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
 .extraModalFace h4 {
-  max-width: 560px;
-  color: white;
-  font-size: clamp(34px, 6vw, 54px);
+  max-width: 570px;
+  color: var(--navy);
+  font-size: clamp(30px, 5vw, 46px);
   font-weight: 600;
   letter-spacing: -.045em;
-  line-height: 1.04;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -1483,7 +1475,7 @@
   position: absolute;
   top: 28px;
   left: clamp(38px, 6vw, 64px);
-  color: rgba(255,255,255,.36);
+  color: rgba(5,28,43,.42);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .15em;
@@ -1502,19 +1494,6 @@
 
 .extraModalMark svg { width: 25px; height: 25px; }
 
-.extraModalBack {
-  color: var(--navy);
-  border-color: rgba(5,28,43,.08);
-  background:
-    radial-gradient(circle at 88% 12%, rgba(82,218,235,.38), transparent 30%),
-    linear-gradient(145deg, #fff, #edf9fb);
-  box-shadow: 0 45px 120px rgba(0,0,0,.34), inset 0 1px white;
-  transform: rotateY(180deg);
-}
-
-.extraModalBack::after { border-color: rgba(5,28,43,.08); box-shadow: 0 0 0 34px rgba(5,28,43,.018), 0 0 0 70px rgba(5,28,43,.012); }
-.extraModalBack .extraModalIndex { color: rgba(5,28,43,.36); }
-
 .extraModalBackHeading {
   display: flex;
   align-items: center;
@@ -1525,7 +1504,6 @@
 .extraModalBackHeading .extraModalMark { width: 46px; height: 46px; border-radius: 14px; }
 .extraModalBackHeading .extraModalMark svg { width: 21px; height: 21px; }
 .extraModalBackHeading p { color: var(--accent-strong); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.extraModalBack h4 { max-width: 570px; color: var(--navy); font-size: clamp(30px, 5vw, 46px); line-height: 1.08; }
 
 .extraModalDescription {
   max-width: 570px;
@@ -1533,16 +1511,6 @@
   color: #355565;
   font-size: clamp(15px, 1.6vw, 17px);
   line-height: 1.7;
-}
-
-@keyframes extraModalBackdropIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes extraModalGrow {
-  from { opacity: 0; transform: translateY(32px) scale(.42) rotateX(10deg); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes extraModalFlip {
-  0%, 28% { transform: rotateY(0); }
-  100% { transform: rotateY(180deg); }
 }
 
 .whySection { background: var(--paper); }
@@ -1974,7 +1942,6 @@
   color: white;
   background: rgba(2,15,24,.94);
   backdrop-filter: blur(20px);
-  animation: lightboxBackdropIn .28s ease both;
 }
 
 .lightboxBackdrop::before {
@@ -2494,21 +2461,27 @@
   z-index: 200;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   background: rgba(3, 18, 28, .78);
   backdrop-filter: blur(12px);
-  animation: backdropIn .2s ease both;
 }
 
 .modal {
   position: relative;
   width: min(100%, 530px);
-  padding: 48px;
+  padding: 0;
   overflow: hidden;
   border-radius: 28px;
   background: white;
   box-shadow: 0 30px 100px rgba(0,0,0,.3);
-  animation: modalIn .28s ease both;
+  max-height: calc(100dvh - max(20px, env(safe-area-inset-top)) - max(20px, env(safe-area-inset-bottom)));
+}
+
+.modalContent {
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 72px 48px 40px;
 }
 
 .modal::after {
@@ -2613,25 +2586,29 @@
 
   .mobileMenu {
     position: fixed;
-    inset: 72px 0 0;
+    inset: 72px 0 auto;
+    height: calc(100dvh - 72px);
     z-index: 99;
     display: flex;
     flex-direction: column;
     isolation: isolate;
-    padding: 35px 24px;
-    overflow: hidden;
+    padding: 28px max(24px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     visibility: hidden;
-    opacity: 1;
+    opacity: 0;
     pointer-events: none;
     background-color: #041722;
     background-image:
       radial-gradient(circle at 88% 82%, rgba(82,218,235,.13), transparent 32%),
       linear-gradient(145deg, #061d2b 0%, #041722 58%, #092b3b 100%);
-    transform: translateY(-12px);
-    transition: transform .25s ease, visibility .25s;
+    transform: translateY(-20px);
+    transition: opacity .24s ease, transform .24s cubic-bezier(.2,.8,.2,1), visibility 0s linear .24s;
   }
 
-  .mobileMenuOpen { visibility: visible; pointer-events: auto; transform: none; }
+  .mobileMenuOpen { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
+  .mobileMenu:not(.mobileMenuOpen) .cleanBubbleScene * { animation-play-state: paused; }
   .mobileMenu::before {
     content: "";
     position: absolute;
@@ -2666,14 +2643,14 @@
   .mobileMenuCleanBubble .cleanBubbleOrb i:nth-child(3) { width: 8px; height: 8px; }
   .mobileMenuCleanBubble .cleanBubbleSpark { top: 35px; right: 28px; width: 22px; height: 22px; }
 
-  .mobileMenu nav { display: flex; flex-direction: column; }
-  .mobileMenu nav a { padding: 15px 0; color: white; border-bottom: 1px solid rgba(255,255,255,.1); font-size: clamp(25px, 7vw, 36px); font-weight: 550; letter-spacing: -.03em; }
-  .mobilePhones { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
+  .mobileMenu nav { display: flex; flex: 0 0 auto; flex-direction: column; }
+  .mobileMenu nav a { padding: 13px 0; color: white; border-bottom: 1px solid rgba(255,255,255,.1); font-size: clamp(25px, 7vw, 36px); font-weight: 550; letter-spacing: -.03em; }
+  .mobilePhones { display: flex; flex: 0 0 auto; flex-direction: column; gap: 12px; margin-top: 24px; }
   .mobilePhones a,
   .mobileLanguage { display: flex; align-items: center; gap: 9px; color: var(--aqua); font-size: 16px; }
   .mobilePhones svg,
   .mobileLanguage svg { width: 19px; height: 19px; }
-  .mobileLanguage { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.1); }
+  .mobileLanguage { flex: 0 0 auto; margin-top: auto; padding-top: 20px; min-height: 44px; border-top: 1px solid rgba(255,255,255,.1); }
 
   .hero { min-height: auto; padding: 140px 0 90px; }
   .hero::before { background: linear-gradient(90deg, rgba(5,28,43,.98), rgba(5,28,43,.83)); }
@@ -2740,15 +2717,15 @@
   .extraServiceIcon { width: 42px; height: 42px; border-radius: 13px; }
   .extraServiceCopy strong { font-size: 14px; }
   .extraServiceCopy small { font-size: 10px; }
-  .extraModalBackdrop { padding: 12px; }
-  .extraModalDialog { height: min(74svh, 520px); min-height: 430px; }
-  .extraModalFace { padding: 60px 24px 30px; border-radius: 24px; }
+  .extraModalBackdrop { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .extraModalDialog { max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))); }
+  .extraModalCard { border-radius: 24px; }
+  .extraModalFace { padding: 70px 24px 30px; }
   .extraModalIndex { top: 24px; left: 24px; }
   .extraModalClose { top: 14px; right: 14px; width: 44px; height: 44px; }
   .extraModalMark { width: 50px; height: 50px; }
-  .extraModalFace h4 { font-size: clamp(31px, 10vw, 42px); }
+  .extraModalFace h4 { font-size: clamp(29px, 9vw, 38px); }
   .extraModalBackHeading { margin-bottom: 22px; }
-  .extraModalBack h4 { font-size: clamp(29px, 9vw, 38px); }
   .extraModalDescription { margin-top: 18px; font-size: 15px; line-height: 1.6; }
   .galleryStage { min-height: 0; height: clamp(480px, 136vw, 590px); border-radius: 22px; }
   .gallerySlide { top: 24px; bottom: 96px; width: 92%; border-radius: 18px; }
@@ -2811,7 +2788,8 @@
   .footerGrid { grid-template-columns: 1fr; }
   .footerBrand { grid-column: auto; }
   .footerBottom { padding-block: 20px; flex-direction: column; align-items: flex-start; }
-  .modal { padding: 38px 20px 28px; border-radius: 22px; }
+  .modal { border-radius: 22px; }
+  .modalContent { padding: 70px 20px 28px; }
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -2835,7 +2813,6 @@
   .extraServiceArrow { transition: none; }
   .extraModalBackdrop,
   .extraModalDialog { animation: none; }
-  .extraModalCard { animation: none; transform: rotateY(180deg); }
   .galleryProgress i { animation: none; transform: none; }
   .lightboxBackdrop,
   .lightboxFrame { animation: none; }
