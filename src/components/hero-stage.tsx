@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { PointerEvent, ReactNode } from "react";
 import { useRef } from "react";
+import { siteConfig } from "@/lib/site";
 import styles from "@/components/landing.module.css";
 
 type HeroStageProps = {
@@ -46,14 +47,16 @@ export function HeroStage({ children, scrollLabel }: HeroStageProps) {
       onPointerLeave={resetDepth}
     >
       <div className={styles.heroBackdrop} aria-hidden="true">
-        <Image
-          src="/images/hero-3d-v2.png"
-          alt=""
-          fill
-          preload
-          sizes="100vw"
-          className={styles.heroBackground}
-        />
+        <div className={styles.heroBrandArtwork}>
+          <Image
+            src={siteConfig.logo}
+            alt=""
+            fill
+            preload
+            sizes="(max-width: 820px) 78vw, 46vw"
+            className={styles.heroBackground}
+          />
+        </div>
       </div>
       <div className={styles.heroGlow} />
       <div className={styles.bubbles} aria-hidden="true">
@@ -61,7 +64,7 @@ export function HeroStage({ children, scrollLabel }: HeroStageProps) {
       </div>
       {children}
       <div className={styles.heroSignature} aria-hidden="true">
-        <Image src="/brand/logo.svg" alt="" width={58} height={68} loading="eager" />
+        <Image src={siteConfig.logo} alt="" width={58} height={58} loading="eager" />
         <span><strong>SWEEPER</strong><small>Since 2024</small></span>
       </div>
       <a className={styles.scrollCue} href="#about" aria-label={scrollLabel}><span /></a>

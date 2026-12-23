@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+ <title>SWEEPER</title>
+ <path fill="#40AEC6" d="M42 47l5-5 14.4 13.2a4.4 4.4 0 0 1-6.2 6.2Z"/>
+ <circle cx="27" cy="27" r="27" fill="#93DBE9"/>
+ <circle cx="27" cy="27" r="21.4" fill="#74CDDF" stroke="white" stroke-width="2.8"/>
+ <path stroke="white" stroke-width="1.9" d="M27 6v42M6 27h42"/>
+ <path id="shine" fill="white" d="M18 11c.5 3.9 1.5 5 5 5.7-3.5.7-4.5 1.8-5 5.7-.5-3.9-1.5-5-5-5.7 3.5-.7 4.5-1.8 5-5.7Z"/>
+ <use href="#shine" transform="translate(23 4) scale(.75)"/>
+ <use href="#shine" transform="translate(18 20) scale(.94)"/>
+ <g fill="#93DBE9"><circle cx="59" cy="24" r="2"/><circle cx="60" cy="33" r="3.7"/></g>
+ <circle cx="60.8" cy="32.2" r="1.15" fill="white"/>
+</svg>

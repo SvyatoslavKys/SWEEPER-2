@@ -1,6 +1,7 @@
 export const siteConfig = {
   name: "SWEEPER Detail clean",
   shortName: "SWEEPER",
+  logo: "/brand/logo%20(1).svg",
   description:
     "Професійний клінінг у Києві та Київській області: генеральне, базове та післяремонтне прибирання, хімчистка меблів.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://sweeperclean.com.ua",

@@ -53,7 +53,7 @@
 
 .logoLink img {
   width: 42px;
-  height: 50px;
+  height: 42px;
   object-fit: contain;
 }
 
@@ -409,14 +409,27 @@
   inset: -18px;
   z-index: -3;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 28%, rgba(64,174,198,.3), transparent 49%),
+    radial-gradient(ellipse at 76% 88%, rgba(116,205,223,.15), transparent 43%),
+    linear-gradient(130deg, #04121d, #09293b 76%, #0c3545);
+}
+
+.heroBrandArtwork {
+  position: absolute;
+  top: 50%;
+  right: max(3%, 24px);
+  width: min(46vw, 660px);
+  aspect-ratio: 1;
+  transform: translateY(-42%);
 }
 
 .heroBackground {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   opacity: .92;
-  filter: saturate(.88) contrast(1.02);
-  transform: translate3d(var(--hero-x), var(--hero-y), 0) scale(1.045);
+  filter: drop-shadow(0 28px 42px rgba(0,0,0,.3)) drop-shadow(0 0 42px rgba(116,205,223,.16));
+  transform: translate3d(var(--hero-x), var(--hero-y), 0);
   transition: transform .55s cubic-bezier(.2,.8,.2,1);
   will-change: transform;
 }
@@ -571,7 +584,7 @@
   will-change: transform;
 }
 
-.heroSignature img { width: 46px; height: 54px; object-fit: contain; }
+.heroSignature img { width: 46px; height: 46px; object-fit: contain; }
 
 .heroSignature > span {
   display: flex;
@@ -2283,7 +2296,7 @@
   box-shadow: 0 8px 20px rgba(5,28,43,.1);
 }
 
-.instagramAvatar img { width: 30px; height: 36px; object-fit: contain; }
+.instagramAvatar img { width: 30px; height: 30px; object-fit: contain; }
 
 .instagramFrameHeader > span:nth-child(2) {
   min-width: 0;
@@ -2654,7 +2667,8 @@
 
   .hero { min-height: auto; padding: 140px 0 90px; }
   .hero::before { background: linear-gradient(90deg, rgba(5,28,43,.98), rgba(5,28,43,.83)); }
-  .heroBackground { object-position: 67% center; opacity: .7; }
+  .heroBrandArtwork { top: 45%; right: -14%; width: 78vw; }
+  .heroBackground { opacity: .55; }
   .heroInner { grid-template-columns: 1fr; }
   .heroSignature { display: none; }
   .scrollCue { display: none; }
@@ -2680,7 +2694,7 @@
   .container { width: min(100% - 32px, 540px); }
   .logoType strong { font-size: 16px; }
   .logoType small { font-size: 9px; }
-  .logoLink img { width: 36px; height: 43px; }
+  .logoLink img { width: 36px; height: 36px; }
   .hero { padding-top: 122px; }
   .heroCopy h1 { font-size: clamp(55px, 18vw, 78px); }
   .heroCopy h1 span { gap: 12px; margin-top: 20px; font-size: clamp(21px, 7vw, 30px); }

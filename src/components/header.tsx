@@ -220,7 +220,7 @@ export function Header({ content, locale }: { content: SiteContent; locale: Loca
       <NavBubbleTrail />
       <div className={`${styles.container} ${styles.headerInner}`}>
         <Link href={locale === "uk" ? "/" : "/en"} className={styles.logoLink} aria-label="SWEEPER Detail clean">
-          <Image src="/brand/logo.svg" alt="" width={46} height={54} loading="eager" />
+          <Image src={siteConfig.logo} alt="" width={46} height={46} loading="eager" />
           <span className={styles.logoType}><strong>SWEEPER</strong><small>Detail clean</small></span>
         </Link>
 

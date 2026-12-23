@@ -54,6 +54,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: siteConfig.name,
+    logo: `${siteConfig.url}${siteConfig.logo}`,
     image: `${siteConfig.url}/images/hero.jpg`,
     url: locale === "uk" ? siteConfig.url : `${siteConfig.url}/en`,
     telephone: siteConfig.phones[0].display,
@@ -236,7 +237,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
             >
               <div className={styles.instagramFrameHeader}>
                 <span className={styles.instagramAvatar}>
-                  <Image src="/brand/logo.svg" alt="" width={42} height={50} />
+                  <Image src={siteConfig.logo} alt="" width={42} height={42} />
                 </span>
                 <span>
                   <strong>@sweeperclean</strong>
@@ -271,7 +272,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
         <div className={`${styles.container} ${styles.footerGrid}`}>
           <div className={styles.footerBrand}>
             <Link href={locale === "uk" ? "/" : "/en"} className={styles.logoLink}>
-              <Image src="/brand/logo.svg" alt="" width={52} height={62} />
+              <Image src={siteConfig.logo} alt="" width={52} height={52} />
               <span className={styles.logoType}><strong>SWEEPER</strong><small>Detail clean</small></span>
             </Link>
             <p>{content.footer.message}</p>
