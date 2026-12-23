@@ -289,7 +289,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       items: [
         { name: "Базове прибирання", value: "Площа — від 150 м²" },
         { name: "Генеральне прибирання", value: "від 250 грн/м²" },
-        { name: "Хімчистка меблів", value: "від 2 500 грн" },
+        { name: "Хімчистка меблів", value: "від 3 500 грн" },
       ],
       extrasTitle: "Додаткові послуги за запитом",
       extrasHint: "Натисніть на послугу, щоб переглянути опис і деталі.",
@@ -573,7 +573,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       items: [
         { name: "Basic cleaning", value: "Area — from 150 m²" },
         { name: "Deep cleaning", value: "from 250 UAH/m²" },
-        { name: "Upholstery cleaning", value: "from 2,500 UAH" },
+        { name: "Upholstery cleaning", value: "from 3,500 UAH" },
       ],
       extrasTitle: "Additional services on request",
       extrasHint: "Select a service to read its description and see what is included.",
